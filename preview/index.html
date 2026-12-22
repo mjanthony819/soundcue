@@ -14,9 +14,8 @@
 <body>
 <div class="flash" id="flash"></div>
 
-<p class="preview-strip">Preview of the restyled app · <a href="../">the current live app</a></p>
-
 <header id="siteHeader">
+  <p class="preview-strip">Preview of the restyled app · <a href="../">the current live app</a></p>
   <div class="wrap bar">
     <a class="brand" href="#top">SoundCue<i>.</i></a>
     <nav>
@@ -34,17 +33,31 @@
 
 <main id="top">
 
-<section class="intro">
-  <div class="wrap">
-    <p class="eyebrow">Runs in the browser · nothing is uploaded</p>
-    <h1>See the sounds<br>around you.</h1>
-    <p class="lede">A small network listens through your microphone and turns a knock, a cry, a siren into a
-    visual alert, with the confidence behind it. Below 0.55 it says unsure instead of guessing.</p>
-    <div class="facts">
-      <span><b>79,866</b> parameters, on this device</span>
-      <span><b>10</b> everyday alert sounds</span>
-      <span><b>93.75%</b> on 80 held-out clips</span>
-      <span><b>No account</b>, no telemetry</span>
+<section class="hero">
+  <div class="hero-photo" aria-hidden="true">
+    <img src="hero-photo.jpg" alt="" width="2400" height="1350" fetchpriority="high">
+  </div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="wrap hero-body">
+    <div class="hero-inner">
+      <p class="eyebrow">IdeaLab Hacks entry · runs in the browser</p>
+      <h1>See the sounds<br>around you.</h1>
+      <p class="hero-sub">A small network listens through your microphone and turns a knock, a cry, a siren
+      into a visual alert, with the confidence behind it. Everything happens on this device.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#listen">Start listening<span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-ghost" href="#try">Try a clip<span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-facts">
+    <div class="wrap">
+      <div class="facts">
+        <span><b>79,866</b> parameters, in the browser</span>
+        <span><b>10</b> everyday alert sounds</span>
+        <span><b>93.75%</b> on 80 held-out clips</span>
+        <span><b>No account</b>, no telemetry</span>
+      </div>
     </div>
   </div>
 </section>
@@ -225,5 +238,13 @@
 
 <script src="../dsp.js"></script>
 <script src="app.js"></script>
+<script>
+/* header: transparent over the hero photo, solid once the page scrolls (same behaviour as the landing) */
+(function(){
+  var h = document.getElementById('siteHeader');
+  var on = function(){ h.classList.toggle('scrolled', window.scrollY > 24); };
+  on(); window.addEventListener('scroll', on, {passive:true});
+})();
+</script>
 </body>
 </html>
