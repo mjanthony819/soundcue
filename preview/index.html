@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e0e">
+<title>SoundCue — see the sounds around you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="flash" id="flash"></div>
+
+<p class="preview-strip">Preview of the restyled app · <a href="../">the current live app</a></p>
+
+<header id="siteHeader">
+  <div class="wrap bar">
+    <a class="brand" href="#top">SoundCue<i>.</i></a>
+    <nav>
+      <a href="#listen">Listen</a>
+      <a href="#try">Try a clip</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="hdr-right">
+      <a class="signin" href="https://github.com/mjanthony819/soundcue">GitHub</a>
+      <a class="btn btn-sm" href="#listen">Start listening<span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="intro">
+  <div class="wrap">
+    <p class="eyebrow">Runs in the browser · nothing is uploaded</p>
+    <h1>See the sounds<br>around you.</h1>
+    <p class="lede">A small network listens through your microphone and turns a knock, a cry, a siren into a
+    visual alert, with the confidence behind it. Below 0.55 it says unsure instead of guessing.</p>
+    <div class="facts">
+      <span><b>79,866</b> parameters, on this device</span>
+      <span><b>10</b> everyday alert sounds</span>
+      <span><b>93.75%</b> on 80 held-out clips</span>
+      <span><b>No account</b>, no telemetry</span>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="listen">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">01 — Listen</p>
+      <h2>A microphone in.<br>A picture out.</h2>
+      <p class="lede">A 4-second window, classified every 2 seconds, on this device. When confidence is low it
+      says so instead of guessing.</p>
+    </div>
+
+    <div class="controls">
+      <button id="btnMic" class="btn">Start listening<span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <label class="slider">Alert threshold
+        <input type="range" id="thresh" min="0.30" max="0.90" step="0.05" value="0.55">
+        <span class="mono" id="threshVal">0.55</span>
+      </label>
+    </div>
+
+    <div class="frame">
+      <canvas id="spec" width="760" height="150"></canvas>
+      <canvas id="wave" width="760" height="70"></canvas>
+    </div>
+
+    <div class="hearing">
+      <div class="verdict unsure" id="verdict">Not listening yet</div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="tiers">
+      <p class="kicker">Alert tiers — a starting suggestion, set them for your own home</p>
+      <div id="tierEdits" class="tier-edits"></div>
+    </div>
+
+    <div class="controls controls-sub">
+      <button class="btn btn-ghost" id="btnExport" disabled>Export log (CSV)</button>
+      <button class="linkish" id="btnClear">Clear timeline</button>
+      <span class="small" id="evtCount">0 events</span>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+    <p class="status" id="micStatus"></p>
+  </div>
+</section>
+
+<section class="sec sec-line" id="try">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">02 — Try a clip</p>
+      <h2>No microphone needed.</h2>
+      <p class="lede">Ten clips from the official fold-5 test split, one per class — held out from all training,
+      though inspected during development (see Evidence for the honest read). Play one, classify it, then drag
+      the noise slider and watch confidence fall until the model abstains.</p>
+    </div>
+
+    <div class="clipgrid" id="clipgrid"></div>
+
+    <div class="controls">
+      <button id="btnClassifyClip" class="btn" disabled>Classify selected clip<span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <label class="slider">Added white noise
+        <input type="range" id="noise" min="0" max="30" step="1" value="0">
+        <span class="mono" id="noiseVal">clean</span>
+      </label>
+      <label class="filelabel">…or your own WAV <span class="filebtn">Choose a WAV</span><input type="file" id="wavUp" accept=".wav,audio/wav"></label>
+    </div>
+
+    <div class="hearing" id="clipResult" style="display:none">
+      <div class="verdict" id="clipVerdict"></div>
+      <div class="bars" id="clipBars"></div>
+      <p class="small" id="clipTruth"></p>
+    </div>
+    <p class="status" id="clipStatus"></p>
+  </div>
+</section>
+
+<section class="sec sec-line" id="evidence">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">03 — Evidence</p>
+      <h2>Measured, then<br>re-measured.</h2>
+      <p class="lede">Every number below is a measured evaluation of the shipped weights, re-run after the fact —
+      the original training logs and checkpoints were not retained. ESC-50, ten alert-relevant classes, 400
+      clips: folds 1–3 train (240), fold 4 validation (80), fold 5 test (80). Fold 5 was held out from training,
+      but its clips were inspected during development, so read it as a development-exposed benchmark — not
+      pristine validation. No threshold or feature was retuned on fold 5 to raise the score.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>79,866</b><span>parameters in the browser model</span></div>
+      <div class="stat"><b>93.8%</b><span>on the fold-5 test split, 80 clips</span></div>
+      <div class="stat"><b>56.3%</b><span>the mel baseline it beats</span></div>
+      <div class="stat"><b>3.8×10⁻⁷</b><span>largest gap from the PyTorch reference</span></div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <p class="kicker">Headline results</p>
+        <div id="metrics"></div>
+      </div>
+      <div>
+        <p class="kicker">Per-class precision / recall, test fold</p>
+        <div id="perclass"></div>
+      </div>
+    </div>
+
+    <p class="kicker" style="margin-top:56px">Confusion matrix — test fold (rows true, columns predicted)</p>
+    <div class="cmwrap" id="cmatrix"></div>
+
+    <div class="notes">
+      <p class="callout" id="parityNote">The browser model was verified against the PyTorch training reference on all
+      80 test clips: largest probability difference 3.8×10⁻⁷, zero disagreements in predicted class and zero
+      disagreements in the abstain decision at the default threshold. The app computes the same features (log-mel
+      floored at 1e-6) as the training pipeline — see REPRODUCE.md and test_full_parity.js.</p>
+      <p class="callout">This is a 10-class evaluation on clean, single-event recordings. It is <b>not</b> a validation
+      of general Deaf-awareness performance in real homes, where sounds overlap, echo and arrive through walls.
+      Treat it as evidence the model genuinely learned these ten sounds — nothing more.</p>
+      <p class="callout">We also built and tested a "teach it your own doorbell" feature (few-shot enrollment on the
+      network's embeddings). It failed our own testing: enrolling on 3 door-knock clips, the automatic distance gate
+      false-fired on 36 of 72 non-knock held-out clips, and even a gate tightened to half that distance still
+      false-fired on 15 of 72. A sound-awareness tool that cries wolf is worse than none, so we removed it. The
+      evaluation (eval_knn.py, knn_eval.json) ships in the repository.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-line" id="limits">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">04 — Limits, privacy, honest scope</p>
+      <h2>What it will not do.</h2>
+    </div>
+
+    <div class="notes">
+      <p class="callout warn"><b>Not a safety device.</b> SoundCue is an awareness aid and a research prototype. Do not
+      rely on it for emergencies, smoke or CO alarms, medical monitoring, or any situation where a missed sound
+      could hurt someone. It was evaluated on 80 clean test clips of 10 sound classes — not in real homes.</p>
+    </div>
+
+    <table class="limits">
+      <tr><th>Known limitation</th><th>What it means for you</th></tr>
+      <tr><td>Clean training data</td><td>ESC-50 clips are isolated single events. Overlapping sounds, echoes and distance will reduce accuracy. The noise slider in section 02 shows this happening live.</td></tr>
+      <tr><td>Known confusions</td><td>On the test fold: siren mistaken for car horn (2), and single mix-ups of dog as glass breaking, footsteps as door knock, and footsteps as thunder. Five errors in 80 clips.</td></tr>
+      <tr><td>4-second window, every 2 s</td><td>Very short sounds can be diluted inside a window; very long sounds repeat. Repeated identical detections within 10 s merge into one timeline event.</td></tr>
+      <tr><td>Microphone quality</td><td>Laptop and phone mics differ; browser noise suppression can alter the signal. Chrome, Edge or Firefox on HTTPS (or localhost) is required for microphone access. Our own six recorded clips (three knocks, six sirens across two devices) classified as expected, but that is a spot check, not a home validation.</td></tr>
+    </table>
+
+    <div class="split">
+      <div>
+        <p class="kicker">Privacy</p>
+        <p class="pcopy">Audio is processed on this device only and never leaves it. Nothing is recorded, stored on
+        a server, or uploaded — after the initial page load the only network requests are this site's own static
+        files. Your event log lives in this browser's local storage; clear it any time. Microphone permission can be
+        revoked in the browser address bar.</p>
+      </div>
+      <div>
+        <p class="kicker">What it needs</p>
+        <p class="pcopy">Chrome, Edge or Firefox on HTTPS (or localhost), and permission for the microphone. The clip
+        library works without one. Offline once the page has loaded.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="fine"><b>SoundCue</b> — built by M J Anthony for IdeaLab Hacks (Devpost), with AI assistance (design,
+    code and testing assisted by AI tools; disclosed per the hackathon's rules). Model: 79,866-parameter CNN trained
+    for this project on ESC-50. Dataset © ESC-50 authors, <a href="https://github.com/karoldvl/ESC-50">CC BY-NC 3.0</a>;
+    bundled demo clips keep their original licenses and per-clip credits (see README / clip_attribution.json). Model
+    weights are shared under CC BY-NC 3.0 as a dataset derivative. App code: MIT. Prototype, not a certified
+    accessibility or safety product.</p>
+  </div>
+</footer>
+
+<script src="../dsp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
