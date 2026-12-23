@@ -10,7 +10,7 @@ exportable log. Built as an accessibility aid for Deaf and hard-of-hearing peopl
 > test clips of 10 sound classes — not in real homes. Do not rely on it for emergencies, smoke/CO alarms
 > or medical monitoring.
 
-**Live app:** `index.html` via GitHub Pages (link on the repo page). Offline after load — no server, no
+**Live app:** `app.html` via GitHub Pages (the root `index.html` is the landing page). Offline after load — no server, no
 account, no telemetry, no model API.
 
 Built for **IdeaLab Hacks** (Devpost), solo. Built with AI assistance (disclosed on the submission).
@@ -71,7 +71,7 @@ removed.
 
 ## Repo layout (flat, GitHub Pages serves the root)
 
-- `index.html`, `style.css`, `app.js`, `dsp.js` — the whole product (DSP + inference in `dsp.js`).
+- `app.html`, `style.css`, `app.js`, `dsp.js` — the whole product (DSP + inference in `dsp.js`).
 - `model.json` — weights + mel filterbank (base64 float32). `results.json` — measured metrics.
 - `clip-*.ogg`, `manifest.json`, `clip_attribution.json` — 10 held-out demo clips with licenses.
 - `prep_train.py` — reconstructed training recipe (see provenance note).
