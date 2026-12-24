@@ -5,6 +5,12 @@ const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/dsp.js", "utf8");
 const DSP = eval(src + "\n;DSP;");
 const torch = JSON.parse(fs.readFileSync(__dirname + "/torch_probs.json", "utf8"));
+// ESC-50 is not vendored: point ESC50_DIR at the clone (default /tmp/ESC-50-master).
+const ESC = process.env.ESC50_DIR || "/tmp/ESC-50-master";
+if (!fs.existsSync(ESC + "/audio")) {
+  console.error(`ESC-50 audio not found at ${ESC}. Clone https://github.com/karoldvl/ESC-50 there, or set ESC50_DIR to where it lives (see REPRODUCE.md).`);
+  process.exit(1);
+}
 const seen = new Set(); const sample = [];
 for (const r of torch) if (!seen.has(r.true)) { seen.add(r.true); sample.push(r); }
 
@@ -28,7 +34,7 @@ function readWav(path) {
   await DSP.loadModel("model.json");
   let maxDiff = 0;
   for (const row of sample) {
-    const { x, rate } = readWav(`/tmp/ESC-50-master/audio/${row.file}`);
+    const { x, rate } = readWav(`${ESC}/audio/${row.file}`);
     const y = DSP.resampleTo16k(x, rate);
     const padded = new Float32Array(DSP.WIN);
     padded.set(y.subarray(0, Math.min(y.length, DSP.WIN)));
