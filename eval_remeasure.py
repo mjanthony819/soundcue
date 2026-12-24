@@ -9,13 +9,15 @@ pipeline (log-mel floored at 1e-6), and re-measures test-fold metrics.
 It also dumps per-clip probabilities for the JS parity harness.
 """
 import json, base64, csv, sys
+import os
 import numpy as np
 import torch
 import torch.nn as nn
 from scipy.io import wavfile
 
 ROOT = "/downloads/soundcue"
-ESC = "/tmp/ESC-50-master"
+# ESC-50 is not vendored: ESC50_DIR overrides the default clone location.
+ESC = os.environ.get("ESC50_DIR", "/tmp/ESC-50-master")
 
 SR, WIN, NFFT, HOP, NMEL = 16000, 64000, 1024, 256, 64
 FRAMES = 1 + (WIN - NFFT) // HOP  # 247
