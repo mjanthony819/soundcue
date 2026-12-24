@@ -1,7 +1,7 @@
 /* Full parity test: deployed JS inference vs PyTorch reference, all 80 fold-5 test clips.
    Loads the app's actual dsp.js, computes features + forward in JS, and compares
    probabilities against torch_probs.json produced by eval_remeasure.py.
-   Run: node test_full_parity.js            (from the repo root, with /tmp/ESC-50-master present)
+   Run: node test_full_parity.js            (from the repo root, with ESC-50 cloned; ESC50_DIR overrides /tmp/ESC-50-master)
 */
 "use strict";
 const fs = require("fs");
@@ -10,7 +10,12 @@ const fs = require("fs");
 const src = fs.readFileSync(__dirname + "/dsp.js", "utf8");
 const DSP = eval(src + "\n;DSP;");
 
-const ESC = "/tmp/ESC-50-master";
+// ESC-50 is not vendored: point ESC50_DIR at the clone (default /tmp/ESC-50-master).
+const ESC = process.env.ESC50_DIR || "/tmp/ESC-50-master";
+if (!fs.existsSync(ESC + "/audio")) {
+  console.error(`ESC-50 audio not found at ${ESC}. Clone https://github.com/karoldvl/ESC-50 there, or set ESC50_DIR to where it lives (see REPRODUCE.md).`);
+  process.exit(1);
+}
 const CLASSES = ["crying_baby","clock_alarm","door_wood_knock","glass_breaking","siren","car_horn","dog","footsteps","thunderstorm","pouring_water"];
 
 function readWav(path) {
