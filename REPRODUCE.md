@@ -17,7 +17,7 @@
 - ESC-50: `curl -sL -o esc50.zip https://github.com/karoldvl/ESC-50/archive/refs/heads/master.zip && unzip esc50.zip`
   (CC BY-NC 3.0 — non-commercial use only)
 
-Paths default to `/tmp/ESC-50-master`; pass another path as `sys.argv[1]` to the Python scripts.
+Paths default to `/tmp/ESC-50-master`. Set `ESC50_DIR` to point at a clone kept somewhere else; both the Python scripts and the JS parity tests read it, and they stop with that path in the message when the audio is not there.
 
 ## Steps
 
