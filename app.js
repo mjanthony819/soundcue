@@ -1,5 +1,6 @@
 /* SoundCue UI logic */
 "use strict";
+const ASSET = '';
 const CLASSES = ['crying_baby','clock_alarm','door_wood_knock','glass_breaking','siren','car_horn','dog','footsteps','thunderstorm','pouring_water'];
 const NICE = {crying_baby:'Baby crying',clock_alarm:'Alarm clock',door_wood_knock:'Door knock',glass_breaking:'Glass breaking',siren:'Siren',car_horn:'Car horn',dog:'Dog barking',footsteps:'Footsteps',thunderstorm:'Thunder',pouring_water:'Water running'};
 const DEFAULT_TIERS = {siren:'high',glass_breaking:'high',car_horn:'high',crying_baby:'high',clock_alarm:'medium',door_wood_knock:'medium',dog:'medium',footsteps:'low',thunderstorm:'low',pouring_water:'low'};
@@ -7,7 +8,7 @@ const $ = id => document.getElementById(id);
 let modelReady = false, tiers = JSON.parse(localStorage.getItem('sc_tiers') || 'null') || {...DEFAULT_TIERS};
 let events = JSON.parse(localStorage.getItem('sc_log') || '[]');
 
-DSP.loadModel('model.json').then(() => {
+DSP.loadModel(ASSET + 'model.json').then(() => {
   modelReady = true;
   $('btnMic').disabled = false;
   $('micStatus').innerHTML = 'Model ready (79,866 parameters, runs on this device).';
@@ -194,7 +195,7 @@ $('thresh').oninput = () => $('threshVal').textContent = parseFloat($('thresh').
 // ---------- try a clip ----------
 let selectedClip = null, clipCache = {};
 async function loadClipGrid() {
-  const manifest = await (await fetch('manifest.json')).json();
+  const manifest = await (await fetch(ASSET + 'manifest.json')).json();
   $('clipgrid').innerHTML = manifest.map((m,i) =>
     `<div class="clip" data-i="${i}"><div class="name">${NICE[m.class]}</div><div class="note">held-out test clip · <span class="mono">${m.file}</span></div></div>`).join('');
   $('clipgrid').querySelectorAll('.clip').forEach(el => el.onclick = () => {
@@ -206,7 +207,7 @@ async function loadClipGrid() {
   });
   $('clipgrid').querySelectorAll('.clip').forEach(el => el.ondblclick = () => {
     const m = manifest[+el.dataset.i];
-    new Audio(m.file).play();
+    new Audio(ASSET + m.file).play();
   });
 }
 loadClipGrid();
@@ -238,7 +239,7 @@ $('btnClassifyClip').onclick = async () => {
   $('btnClassifyClip').disabled = true;
   $('clipStatus').textContent = 'Classifying…';
   try {
-    const raw = selectedClip.file === 'upload' ? clipCache['upload'] : await decodeClip(selectedClip.file);
+    const raw = selectedClip.file === 'upload' ? clipCache['upload'] : await decodeClip(ASSET + selectedClip.file);
     let x = addNoise(raw, +$('noise').value);
     const padded = new Float32Array(DSP.WIN);
     padded.set(x.subarray(Math.max(0, x.length - DSP.WIN)), Math.max(0, DSP.WIN - x.length));
@@ -275,7 +276,7 @@ $('wavUp').onchange = async (ev) => {
 
 // ---------- evidence ----------
 (async () => {
-  const r = await (await fetch('results.json')).json();
+  const r = await (await fetch(ASSET + 'results.json')).json();
   $('metrics').innerHTML = `<table>
     <tr><th>Model</th><th class="num">Validation (80)</th><th class="num">Test (80)</th></tr>
     <tr><td>Baseline: mel mean/std + logistic regression</td><td class="num">${(r.baseline.val*100).toFixed(1)}%</td><td class="num">${(r.baseline.test*100).toFixed(1)}%</td></tr>
